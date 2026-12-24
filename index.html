@@ -3,104 +3,237 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>My Reading Nook</title>
-<meta name="claude:search" content="A cosy reading tracker. Add books, get a reading schedule from your time per page, tick off each session, and fill in scrapbook-style book review pages with star ratings and quotes.">
+<meta name="theme-color" content="#f8f3ef">
+<title>My Reading Nook — A little life between the pages</title>
+<meta name="description" content="Your own reading journal, bookshelf and reading planner.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f6efe6;--card:#fffaf3;--ink:#4a3b32;--soft:#8d7868;--line:#e3d3c0;--accent:#b5655a;--sage:#8a9a7b}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Georgia,serif;padding:24px 16px 60px}
-main{max-width:860px;margin:auto}
-h1,h2,h3{font-weight:normal;margin:0 0 10px}h1{text-align:center;font-size:34px;font-style:italic}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px;box-shadow:0 3px 10px #6b4a3214}
-button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;padding:6px 16px;cursor:pointer}
-button.on,button.main{background:var(--accent);border-color:var(--accent);color:#fff}
-input,textarea{font:inherit;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:8px;padding:7px 9px;width:100%}
-textarea{resize:vertical;min-height:80px}
-label{display:block;font-size:13px;color:var(--soft)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-input[type=checkbox]{width:18px;height:18px;accent-color:var(--sage)}
-.days label{display:flex;gap:4px;align-items:center}
-.bar{height:10px;background:var(--line);border-radius:9px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:var(--sage)}
-ul{list-style:none;padding:0;margin:0;max-height:320px;overflow:auto}
-li label{display:flex;gap:10px;align-items:center;font-size:15px;color:var(--ink);padding:6px 0;border-bottom:1px dashed var(--line)}
-li.done span{text-decoration:line-through;color:var(--soft)}
-.stars button{border:0;background:none;padding:0 2px;font-size:24px;color:var(--line)}.stars button.lit{color:var(--accent)}
-.note{border:2px dashed var(--line);border-radius:12px;padding:12px}
-small{color:var(--soft)}
-[hidden]{display:none!important}
-@media print{nav,.noprint,h1,#status,#out{display:none}body{background:#fff;padding:0}.card{box-shadow:none}}
+:root{
+  color-scheme:light;--bg:#f8f4ef;--paper:#fffdf9;--paper2:#f6edeb;--ink:#362b35;--muted:#82747c;--line:#e8dedc;
+  --plum:#683c56;--rose:#c4778e;--rose-pale:#f6e2e6;--green:#76917e;--sage:#e5eee4;
+  --yellow:#f2ddb3;--shadow:0 12px 35px #5537480b;--serif:Fraunces,Georgia,serif;--sans:"DM Sans",Arial,sans-serif;
+}
+html[data-theme="night"]{color-scheme:dark;--bg:#242027;--paper:#322b35;--paper2:#3b303a;--ink:#f6eaed;--muted:#c0adb9;--line:#51434f;--plum:#e6a9c5;--rose:#d988aa;--rose-pale:#4e3448;--green:#9cbda6;--sage:#344b3f;--yellow:#614c38;--shadow:0 12px 35px #0002}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 var(--sans);min-height:100vh}
+button,input,textarea,select{font:inherit}button{cursor:pointer;color:inherit}button:disabled{cursor:not-allowed;opacity:.6}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--rose);outline-offset:3px}
+button{border:0}a{color:inherit}[hidden]{display:none!important}
+h1,h2,h3,p{margin:0}h1,h2,h3{font-family:var(--serif);font-weight:500;line-height:1.14}h1{font-size:40px;letter-spacing:-1.7px}h2{font-size:25px;letter-spacing:-.55px}h3{font-size:20px;letter-spacing:-.3px}
+.small,.muted{color:var(--muted);font-size:12px}.eyebrow{color:var(--plum);font-size:10px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase}
+.shell{display:grid;grid-template-columns:244px minmax(0,1fr);min-height:100vh}
+.sidebar{position:sticky;top:0;height:100vh;padding:33px 22px 25px;background:var(--paper);border-right:1px solid var(--line);display:flex;flex-direction:column;gap:32px}
+.brand{display:flex;gap:11px;align-items:center;text-align:left;background:none;padding:0;width:100%}
+.brand-icon{flex:0 0 42px;width:42px;height:42px;background:#6e425a;color:#fff7f3;display:grid;place-items:center;border-radius:14px 14px 14px 5px;font-size:22px;box-shadow:0 5px 12px #6e425a20}
+.brand-name{font:500 20px/1.1 var(--serif);letter-spacing:-.5px;white-space:nowrap}
+.brand-caption{color:var(--muted);font-size:10px;letter-spacing:.6px;margin-top:3px}
+.nav-label{font-size:10px;color:var(--muted);letter-spacing:1.4px;text-transform:uppercase;font-weight:700;padding-left:12px;margin:0 0 10px}
+nav{display:flex;flex-direction:column;gap:5px}.nav-btn{display:flex;align-items:center;gap:11px;text-align:left;background:transparent;border-radius:10px;padding:12px 13px;font-size:13px;font-weight:600;color:var(--muted);position:relative}
+.nav-btn:hover{background:var(--paper2);color:var(--ink)}
+.nav-btn.on{background:var(--rose-pale);color:var(--plum);font-weight:700}.nav-btn.on::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;background:var(--rose);border-radius:10px}
+.nav-icon{font-size:18px;line-height:1;width:21px;text-align:center}
+.sidebar-bottom{margin-top:auto;display:grid;gap:16px}.side-note{position:relative;padding:22px 15px 16px;border-radius:12px;background:var(--sage);color:var(--ink);text-align:center;overflow:hidden}.side-note::before{content:"✳";position:absolute;top:-12px;right:-5px;color:var(--green);font-size:62px;opacity:.17;line-height:1}
+.side-note strong{display:block;font:italic 500 17px/1.3 var(--serif);margin-bottom:8px}.side-note small{display:block;font-size:11px;color:var(--muted)}
+.side-action{display:flex;align-items:center;gap:10px;justify-content:flex-start;background:transparent;color:var(--muted);font-size:12px;padding:8px 9px;border-radius:8px}.side-action:hover{background:var(--paper2)}
+.account{display:flex;align-items:center;gap:9px;padding-top:14px;border-top:1px solid var(--line)}.avatar{width:32px;height:32px;flex:0 0 32px;border-radius:50%;background:var(--rose-pale);color:var(--plum);display:grid;place-items:center;font-weight:700}.account-info{min-width:0;flex:1}.account-info strong{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.workspace{min-width:0;max-width:1490px;width:100%;margin:auto;padding:32px clamp(22px,3.6vw,64px) 60px;align-self:start}
+.topbar{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin-bottom:30px}.topbar-text .eyebrow{margin-bottom:7px}.topbar-text .sub{margin-top:6px;color:var(--muted)}
+.top-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}.status{font-size:11px;color:var(--green);font-weight:600;max-width:230px;text-align:right}.status.bad{color:#b66373}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 17px;border-radius:10px;font-weight:700;line-height:1.25;font-size:12px;background:var(--paper);border:1px solid var(--line);transition:transform .18s,background .18s,box-shadow .18s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 4px 12px #6b40541a}.btn.primary{background:#70445e;color:#fff9f6;border-color:#70445e;box-shadow:0 5px 12px #70445e20}.btn.primary:hover{background:#59334a}.btn.soft{background:var(--rose-pale);color:var(--plum);border-color:transparent}.btn.danger{color:#b35b70}.btn.ghost{border-color:transparent;background:transparent;color:var(--muted)}
+.btn.icon{width:38px;height:38px;padding:0;font-size:17px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(230px,.8fr);gap:20px;margin-bottom:22px}
+.hero{position:relative;background:#eedbe0;border:1px solid #e4ccd4;border-radius:20px;min-height:258px;display:flex;overflow:hidden;align-items:center;isolation:isolate;color:#62394e}
+.hero::before{content:"";position:absolute;width:300px;height:300px;right:-50px;top:-100px;border-radius:50%;background:#f8e9e9;z-index:-1}.hero::after{content:"";position:absolute;background:#e6cbba;left:40%;bottom:-120px;width:270px;height:180px;border-radius:50%;z-index:-1}
+.hero-copy{padding:29px 0 29px 30px;width:60%;z-index:2}.hero-copy .eyebrow{color:#9a576c;margin-bottom:10px}.hero-copy h2{font-size:clamp(29px,3vw,43px);font-weight:500;line-height:1.05;letter-spacing:-1.5px}.hero-copy h2 em{font-weight:400}.hero-copy p{font-size:13px;line-height:1.5;color:#8b6272;margin:15px 0 19px;max-width:290px}
+.hero-copy .btn{background:#74445e;color:#fff7f7;border-color:#74445e}
+.art{position:absolute;right:0;bottom:0;width:43%;height:100%;pointer-events:none;z-index:1;overflow:hidden}
+.art-orbit{position:absolute;right:11%;top:9%;width:80%;height:82%;border:1px solid #fdf3f2;border-radius:50%;transform:rotate(-18deg)}
+.art-spark{position:absolute;font-size:33px;color:#fff4dd;line-height:1;filter:drop-shadow(0 2px 2px #82465d22)}
+.art-spark.a{top:15%;left:12%}.art-spark.b{top:28%;right:12%;font-size:19px}.art-spark.c{bottom:9%;right:9%;color:#b4798b;font-size:28px}
+.stack{position:absolute;right:4%;bottom:12%;width:85%;height:70%;transform:rotate(-6deg);filter:drop-shadow(7px 10px 7px #5b354a23)}
+.book-art{position:absolute;left:4%;height:25%;width:91%;border-radius:4px 10px 10px 4px;box-shadow:inset 4px 0 #ffffff24,inset -2px 0 #4f354d38,0 5px 0 #81536b33;color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-style:italic;font-size:clamp(9px,1.3vw,15px);letter-spacing:.4px}
+.book-art::after{content:"";position:absolute;right:9px;top:12%;bottom:12%;width:8px;border-right:1px solid #fff7;border-left:1px solid #fff7}
+.book-art.one{bottom:0;background:#8d5f79;transform:rotate(1deg)}.book-art.two{bottom:25%;left:0;background:#7c9681;transform:rotate(-5deg);width:98%}.book-art.three{bottom:50%;left:9%;width:86%;background:#bd788d;transform:rotate(5deg)}.book-art.four{bottom:75%;left:16%;width:78%;background:#b99a6d;transform:rotate(-4deg);height:22%}
+.ribbon{position:absolute;bottom:-9%;right:20%;width:11px;height:43%;background:#a35473;clip-path:polygon(0 0,100% 0,100% 100%,50% 88%,0 100%);z-index:3}
+.stats-card{padding:22px 23px;display:flex;flex-direction:column;justify-content:space-between;gap:11px}
+.stats-top{display:flex;align-items:center;justify-content:space-between;gap:9px}.stats-top h2{font-size:23px}.stats-top .badge-art{display:grid;place-items:center;background:var(--sage);width:36px;height:36px;border-radius:10px;color:var(--green);font-size:20px}
+.stats-row{display:grid;grid-template-columns:1fr 1fr;gap:11px}.stat{padding:12px 13px;background:var(--paper2);border-radius:11px}.stat:nth-child(2){background:var(--sage)}.stat strong{display:block;font:500 25px var(--serif);color:var(--plum);line-height:1.14;margin-bottom:4px}.stat span{color:var(--muted);font-size:11px}.reading-minutes{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:12px}.reading-minutes strong{font-size:15px;color:var(--green)}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:26px 0 14px}.section-head .sub{color:var(--muted);font-size:12px;margin-top:5px}
+.today{padding:20px 23px;display:flex;align-items:center;justify-content:space-between;gap:17px}.today-main{display:flex;align-items:center;gap:15px;min-width:0}.today-icon{width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;background:var(--yellow);border-radius:12px;font-size:21px;color:#895f42}.today h3{font-size:20px}.today p{color:var(--muted);font-size:12px;margin-top:5px}.today .btn{flex-shrink:0}
+.today-list{display:grid;gap:10px}.today .truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.shelf-tools{display:flex;gap:7px;flex-wrap:wrap}.filter{background:none;border-radius:20px;color:var(--muted);font-size:12px;font-weight:600;padding:7px 11px;border:1px solid transparent}.filter:hover{background:var(--paper)}.filter.active{background:var(--rose-pale);color:var(--plum);border-color:var(--line)}
+.book-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.book-card{padding:19px;min-width:0}.book-top{display:flex;gap:15px;align-items:flex-start}.cover{--cover:#a6758f;--cover-dark:#664259;position:relative;background:linear-gradient(130deg,#ffffff25,transparent 45%),linear-gradient(150deg,var(--cover),var(--cover-dark));width:86px;height:118px;flex:0 0 86px;border-radius:3px 8px 8px 3px;box-shadow:inset 5px 0 #0002,3px 4px 0 #d9c6bb,5px 7px 0 #0001,0 8px 12px #0001;color:#fff7ef;padding:13px 10px 11px;text-align:center;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+.cover::before{content:"";position:absolute;inset:9px 8px 9px 11px;border:1px solid #fff6;pointer-events:none}.cover::after{content:"✦";font-size:19px;color:#fff9;position:absolute;bottom:6px;left:0;right:0;text-align:center}
+.cover strong{font:500 13px/1.02 var(--serif);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;position:relative;z-index:1}.cover small{font-size:8px;line-height:1.2;margin-top:6px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;position:relative;z-index:1}
+.book-info{flex:1;min-width:0}.book-info h3{font-size:21px;overflow-wrap:anywhere;margin:3px 0}.book-info .author{font-size:12px;color:var(--muted);overflow-wrap:anywhere}.book-info .tag{display:inline-block;font-size:10px;line-height:1.3;font-weight:700;border-radius:20px;padding:4px 8px;color:var(--plum);background:var(--rose-pale);margin-bottom:2px}.book-info .tag.finished{background:var(--sage);color:var(--green)}
+.progress-label{display:flex;justify-content:space-between;gap:6px;font-size:11px;color:var(--muted);margin-top:14px}.progress-label strong{color:var(--plum)}
+.bar{width:100%;height:7px;background:var(--line);border-radius:20px;overflow:hidden;margin:5px 0}.bar i{display:block;background:linear-gradient(90deg,#ac7b95,#cfa1b4);height:100%;border-radius:20px;transition:width .35s}
+.book-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:14px;font-size:11px;color:var(--muted)}
+.book-meta b{color:var(--ink);font-weight:600}.book-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:14px}
+.book-actions .btn{font-size:11px;padding:8px 10px}.book-actions .btn.danger{margin-left:auto}
+.schedule{margin-top:13px;border-top:1px solid var(--line);font-size:12px}.schedule summary{cursor:pointer;padding:13px 0 2px;font-weight:700;color:var(--plum)}.schedule ul{list-style:none;margin:9px 0 0;padding:0;max-height:235px;overflow:auto}
+.session{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:12px}.session:last-child{border:0}.session input{accent-color:var(--green);width:17px;height:17px;margin:0;flex:0 0 17px}.session .session-details{flex:1}.session strong{display:block;font-size:12px}.session small{color:var(--muted);font-size:10px}.session.done strong{text-decoration:line-through;color:var(--muted)}.late{color:#be687d;font-size:10px}
+.empty{grid-column:1/-1;min-height:190px;display:flex;align-items:center;justify-content:center;gap:24px;padding:27px;text-align:left;border:1px dashed var(--line);box-shadow:none}
+.empty-icon{display:grid;place-items:center;background:var(--paper2);border-radius:18px;width:74px;height:74px;flex:0 0 74px;color:var(--plum);font:36px var(--serif)}.empty h3{font-size:23px}.empty p{margin:6px 0 12px;color:var(--muted);font-size:12px;max-width:400px}
+dialog{background:var(--paper);color:var(--ink);padding:0;border:1px solid var(--line);border-radius:20px;box-shadow:0 20px 100px #2e1f3260;width:min(630px,calc(100vw - 30px));max-height:calc(100dvh - 32px);overflow:auto}
+dialog::backdrop{background:#33222d66;backdrop-filter:blur(4px)}.dialog-inner{padding:26px 30px}.dialog-head{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;margin-bottom:22px}.dialog-head h2{font-size:30px;margin:4px 0}.field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.field-grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}.field-grid .wide{grid-column:1/-1}
+.field{display:block;font-size:12px;font-weight:600;color:var(--ink)}.field input,.field textarea,.field select,textarea.backup-text{display:block;margin-top:6px;width:100%;min-width:0;padding:11px 12px;background:var(--bg);border:1px solid var(--line);border-radius:10px;color:var(--ink);outline:none;transition:border .15s}.field input:focus,.field textarea:focus,textarea.backup-text:focus{border-color:var(--rose);outline:none;box-shadow:0 0 0 3px var(--rose-pale)}.field input::placeholder,.field textarea::placeholder{color:var(--muted);opacity:.8}.field textarea{min-height:115px;resize:vertical}
+.field-title{font:500 17px var(--serif);margin:20px 0 10px}.day-picker{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}.day{position:relative;display:block;cursor:pointer}.day input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}.day span{display:grid;place-items:center;border:1px solid var(--line);border-radius:9px;color:var(--muted);padding:9px 3px;font-size:11px;font-weight:700}.day input:checked+span{background:var(--rose-pale);color:var(--plum);border-color:var(--rose)}.day input:focus-visible+span{outline:2px solid var(--rose);outline-offset:2px}
+.estimate{margin-top:17px;padding:11px 14px;background:var(--sage);border-radius:10px;color:var(--ink);font-size:12px}.dialog-footer{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:21px}.error{color:#b95b72;font-size:12px}
+.reviews-layout{display:grid;grid-template-columns:minmax(190px,.58fr) minmax(0,1.6fr);gap:20px}.review-sidebar{padding:17px;align-self:start;display:grid;gap:8px}.review-sidebar h3{padding:4px 5px 8px}.review-item{display:block;width:100%;text-align:left;background:none;border-radius:9px;padding:12px;overflow:hidden;color:var(--muted)}.review-item strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;color:var(--ink)}.review-item span{display:block;font-size:11px;margin-top:2px}.review-item.active{background:var(--rose-pale)}.review-item:hover{background:var(--paper2)}
+.review-card{padding:24px}.review-header{text-align:center;background:var(--rose-pale);padding:24px 15px;border-radius:14px;margin-bottom:22px}.review-header .eyebrow{margin-bottom:5px}.review-header h2{font-size:33px;color:var(--plum)}.review-card .field-grid{gap:13px}.rating-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:20px 0}.rating{border-radius:11px;background:var(--paper2);padding:11px 13px}.rating-label{font-size:12px;font-weight:700;margin-bottom:4px}.stars{display:flex;gap:2px;flex-wrap:wrap}.stars button{font-size:23px;line-height:1.4;color:var(--line);padding:0 2px;background:none}.stars button.lit{color:var(--rose)}.stars button:hover{transform:scale(1.12)}.stars button.dim{opacity:.28;filter:grayscale(1)}
+.print-note{display:none}.review-card .note textarea{background:var(--bg)}.review-card .note{position:relative}.review-card .note.quote textarea{font:italic 16px/1.5 var(--serif);background:var(--sage)}.review-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px;align-items:center}
+.backup-card{max-width:800px;padding:25px}.backup-card h2{margin-bottom:9px}.backup-card p{color:var(--muted);margin:10px 0 18px}.backup-text{min-height:190px;font-family:monospace;font-size:12px;resize:vertical}.backup-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:15px}
+.auth-screen{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 15% 15%,var(--rose-pale),transparent 55%),var(--bg)}.auth-card{display:grid;grid-template-columns:.9fr 1.1fr;max-width:790px;width:100%;min-height:470px;overflow:hidden}.auth-art{background:#6f435e;color:#faeeed;padding:36px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}.auth-art h2{font-size:38px;line-height:1.12;position:relative;z-index:2}.auth-art .art{width:80%;height:60%;right:-5%;bottom:8%}.auth-art .brand-caption{color:#e6c8d3}.auth-form{padding:47px 35px;align-self:center}.auth-form h1{font-size:34px}.auth-form p{color:var(--muted);margin:10px 0 22px}.auth-form .field{margin:14px 0}.auth-form .btn{width:100%;margin-top:8px}.auth-message{display:block;margin-top:12px;font-size:12px;color:var(--muted)}
+.setup-error{max-width:600px;padding:25px}.toast{position:fixed;bottom:25px;right:25px;max-width:calc(100vw - 50px);z-index:20;padding:13px 18px;background:#70445e;color:#fff;border-radius:12px;box-shadow:0 8px 28px #46273c38;font-size:12px;animation:toast-in .2s ease-out}@keyframes toast-in{from{transform:translateY(8px);opacity:0}to{transform:translateY(0);opacity:1}}
+@media(min-width:1350px){.book-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.book-info h3{font-size:20px}}
+@media(max-width:1150px){.shell{grid-template-columns:210px minmax(0,1fr)}.sidebar{padding:26px 15px 21px}.hero-grid{grid-template-columns:1fr}.stats-card{display:grid;grid-template-columns:1fr 1.2fr;align-items:center;gap:12px}.stats-row{grid-row:span 2}.reading-minutes{border:0;padding-top:0}.hero{min-height:240px}.hero-copy{width:59%}.art{width:36%}}
+@media(max-width:850px){.shell{display:block}.sidebar{height:auto;position:sticky;top:0;z-index:10;padding:11px 17px;gap:8px;border-right:0;border-bottom:1px solid var(--line);box-shadow:0 6px 18px #56354b0a}.brand{width:auto;display:inline-flex}.brand-icon{width:34px;height:34px;flex-basis:34px;font-size:17px;border-radius:9px}.brand-name{font-size:18px}.brand-caption,.nav-label,.side-note,.sidebar-bottom .account{display:none!important}.sidebar-bottom{position:absolute;right:15px;top:10px;display:flex;flex-direction:row;gap:3px}.side-action{padding:8px 10px;font-size:11px}.sidebar nav{flex-direction:row;gap:5px;overflow:auto}.nav-btn{padding:8px 11px;white-space:nowrap;gap:7px;font-size:12px}.nav-btn.on::before{display:none}.nav-icon{font-size:14px;width:15px}.workspace{padding:22px 17px 45px}.topbar{margin-bottom:20px}.topbar h1{font-size:33px}.topbar-text .sub{font-size:12px}.hero-copy h2{font-size:36px}.hero-grid{gap:13px}.status{max-width:150px}.reviews-layout{grid-template-columns:1fr}.review-sidebar{display:flex;flex-wrap:wrap;align-items:center}.review-sidebar h3{display:none}.review-item{width:auto;max-width:210px}.review-item span{display:none}}
+@media(max-width:520px){.topbar{display:block}.top-actions{justify-content:space-between;margin-top:13px}.hero{min-height:235px}.hero-copy{padding:22px 0 22px 18px;width:69%}.hero-copy h2{font-size:30px;letter-spacing:-.9px}.hero-copy p{font-size:12px;max-width:190px;margin:11px 0 16px}.hero .art{width:43%;right:-11%;opacity:.83}.hero .art .book-art{font-size:10px}.stats-card{padding:14px;grid-template-columns:1fr 1.2fr}.stats-top h2{font-size:19px}.stats-top .badge-art{display:none}.stat{padding:9px}.stat strong{font-size:22px}.stat span{font-size:10px}.reading-minutes{display:block;font-size:10px}.reading-minutes strong{display:block}.section-head{align-items:flex-start;flex-direction:column;gap:8px;margin-top:22px}.book-grid{grid-template-columns:1fr}.book-card{padding:16px}.today{padding:14px;flex-wrap:wrap}.today .btn{margin-left:59px}.today h3{font-size:18px}.empty{gap:13px;padding:18px;min-height:160px}.empty-icon{width:55px;height:55px;flex-basis:55px;font-size:29px}.empty h3{font-size:20px}.dialog-inner{padding:20px 17px}.dialog-head h2{font-size:26px}.field-grid.three{grid-template-columns:repeat(2,minmax(0,1fr))}.field-grid{gap:11px}.day-picker{gap:4px}.day span{font-size:10px;padding:9px 1px}.review-card{padding:16px}.rating-grid{grid-template-columns:1fr 1fr}.rating{padding:9px}.stars button{font-size:19px;padding:0 1px}.auth-card{grid-template-columns:1fr}.auth-art{min-height:165px;padding:22px}.auth-art h2{font-size:28px;max-width:70%;margin-top:15px}.auth-art .art{width:37%;height:100%;right:-5%}.auth-form{padding:28px 23px}.auth-form h1{font-size:31px}}
+@media(max-width:375px){.sidebar{padding-left:12px;padding-right:12px}.brand-name{font-size:16px}.sidebar-bottom{right:9px}.side-action{padding:8px 6px;font-size:10px}.nav-btn{padding:8px 9px;font-size:11px}.hero-copy{width:70%}.hero-copy h2{font-size:28px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+@media print{.sidebar,.topbar,.review-sidebar,.noprint,.toast,.auth-screen{display:none!important}.shell,.reviews-layout{display:block}.workspace{padding:0;max-width:none}.card,.review-card{box-shadow:none;border:0}.review-card{padding:0}.review-card .field textarea{display:none}.print-note{display:block;white-space:pre-wrap;overflow-wrap:anywhere;min-height:48px;margin-top:7px;padding:8px;border:1px solid #ddd;border-radius:6px;font-weight:400}.rating,.note{break-inside:avoid}body{background:#fff;color:#222}}
 </style>
 </head>
 <body>
-<main>
-<h1>📚 My Reading Nook</h1>
-<nav class="row" style="justify-content:center;margin-bottom:16px">
-<button data-t="books">My books</button><button data-t="reviews">Book reviews</button><button data-t="backup">Backup</button>
-</nav>
-<p style="text-align:center"><small id="status"></small> <button id="out" hidden>Sign out</button></p>
-<form class="card" id="login" hidden style="max-width:340px;margin:auto"><h2>Sign in</h2>
-<label>Email<input name="email" type="email" required autocomplete="username"></label>
-<label>Password<input name="password" type="password" required autocomplete="current-password"></label>
-<p><button class="main">Sign in</button></p><small id="loginmsg"></small></form>
-<div id="app" hidden></div>
+<main id="auth" class="auth-screen" aria-label="Sign in">
+  <div class="card auth-card" id="loginCard" hidden>
+    <section class="auth-art">
+      <div class="brand"><span class="brand-icon" aria-hidden="true">✦</span><div><div class="brand-name">The Reading Nook</div><div class="brand-caption">A LITTLE LIFE BETWEEN THE PAGES</div></div></div>
+      <h2>Your next chapter starts here.</h2>
+      <div class="art" aria-hidden="true"><div class="art-orbit"></div><span class="art-spark a">✦</span><span class="art-spark b">✧</span><div class="stack"><div class="book-art one">Once upon a time</div><div class="book-art two">A little magic</div><div class="book-art three">The good things</div><div class="book-art four">A quiet moment</div><div class="ribbon"></div></div></div>
+    </section>
+    <form id="login" class="auth-form">
+      <div class="eyebrow">Make yourself at home</div><h1>Welcome back.</h1>
+      <p>Sign in to your own little world of books.</p>
+      <label class="field">Email<input name="email" type="email" autocomplete="username" required placeholder="you@example.com"></label>
+      <label class="field">Password<input name="password" type="password" autocomplete="current-password" required placeholder="Your password"></label>
+      <button class="btn primary" type="submit">Enter my nook <span aria-hidden="true">→</span></button>
+      <small class="auth-message" id="loginmsg" role="status"></small>
+    </form>
+  </div>
+  <div class="card setup-error" id="loading"><div class="eyebrow">The Reading Nook</div><h2>Opening your nook…</h2><p class="muted" id="setupmsg" style="margin-top:10px">Getting your bookshelf ready.</p></div>
 </main>
+<div class="shell" id="shell" hidden>
+  <aside class="sidebar">
+    <button class="brand" type="button" data-t="home"><span class="brand-icon" aria-hidden="true">✦</span><span><span class="brand-name">The Reading Nook</span><span class="brand-caption" style="display:block">MY LITTLE BOOKISH WORLD</span></span></button>
+    <div>
+      <p class="nav-label">My nook</p>
+      <nav aria-label="Main navigation">
+        <button class="nav-btn" data-t="home" type="button"><span class="nav-icon" aria-hidden="true">⌂</span> Overview</button>
+        <button class="nav-btn" data-t="books" type="button"><span class="nav-icon" aria-hidden="true">▤</span> My bookshelf</button>
+        <button class="nav-btn" data-t="reviews" type="button"><span class="nav-icon" aria-hidden="true">♡</span> Book journal</button>
+        <button class="nav-btn" data-t="backup" type="button"><span class="nav-icon" aria-hidden="true">↧</span> Backup</button>
+      </nav>
+    </div>
+    <div class="sidebar-bottom">
+      <div class="side-note"><strong>Just one more chapter…</strong><small>Little pages, big adventures.</small></div>
+      <button class="side-action" id="theme" type="button" title="Change appearance">☾ &nbsp; Night mode</button>
+      <button class="side-action" id="out" type="button">↪ &nbsp; Sign out</button>
+      <div class="account"><span class="avatar" id="avatar">R</span><div class="account-info"><strong>My reading nook</strong><span class="small" id="account-email">My account</span></div></div>
+    </div>
+  </aside>
+  <main class="workspace">
+    <header class="topbar">
+      <div class="topbar-text"><div class="eyebrow" id="today-date"></div><h1 id="page-title">Welcome to your nook.</h1><p class="sub" id="page-sub">A little corner of the world, just for you.</p></div>
+      <div class="top-actions"><span class="status" id="status" role="status"></span><button class="btn primary" type="button" data-add>＋ Add a book</button></div>
+    </header>
+    <div id="app"></div>
+  </main>
+</div>
+<dialog id="addDialog" aria-labelledby="addTitle">
+  <div class="dialog-inner">
+    <header class="dialog-head"><div><div class="eyebrow">A new adventure</div><h2 id="addTitle">Add to your bookshelf</h2><p class="muted">Make a little time for a good book.</p></div><button class="btn icon ghost" id="closeDialog" type="button" aria-label="Close">×</button></header>
+    <form id="add">
+      <div class="field-grid">
+        <label class="field wide">Book title<input name="title" placeholder="What's on your reading list?" required maxlength="200"></label>
+        <label class="field wide">Author<input name="author" placeholder="Who wrote it?" maxlength="160"></label>
+        <label class="field">Total pages<input name="pages" type="number" min="1" max="10000" placeholder="e.g. 320" required></label>
+        <label class="field">Start from page<input name="start" type="number" min="1" max="10000" value="1" required></label>
+        <label class="field">Minutes per page<input name="perPage" type="number" min="0.1" max="1440" step="0.1" value="2" required></label>
+        <label class="field">Reading minutes per day<input name="daily" type="number" min="1" max="1440" value="30" required></label>
+        <label class="field wide">Start date<input name="date" type="date" required></label>
+      </div>
+      <div class="field-title">Your reading days</div><div class="day-picker" id="dayPicker"></div>
+      <div class="estimate" id="estimate" aria-live="polite">Choose a book to see your reading plan.</div>
+      <div class="dialog-footer"><small class="error" id="err" role="alert"></small><button type="submit" class="btn primary">Create my reading plan <span aria-hidden="true">→</span></button></div>
+    </form>
+  </div>
+</dialog>
+<div id="toast" class="toast" role="status" hidden></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
 <script>
-let data={books:[],reviews:[]},tab='books',current=null;
-let db,user=null,loaded=false,timer=null,dirty=false,busy=false;
-const status=t=>$('#status').textContent=t;
-function save(){dirty=true;status('Saving…');clearTimeout(timer);timer=setTimeout(flush,700)}
+"use strict";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const nice=s=>new Date(s+"T12:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
+const DAYS=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const FIELDS=[["summary","What it was about"],["characters","Favourite characters"],["quote","Favourite quote"],["moment","A moment I will never forget"],["loved","What I loved"],["disliked","What I did not love"],["thoughts","Final thoughts"]];
+const RATINGS=[["overall","Overall","★"],["plot","Plot","★"],["chars","Characters","★"],["writing","Writing","★"],["romance","Romance","♥"],["tears","Made me cry","💧"]];
+const THEMES=[["#bd8797","#71485e"],["#8ca68d","#4f725c"],["#c29a70","#87634f"],["#a798bf","#64547f"],["#8dabb0","#49757a"],["#d49583","#a66260"]];
+const fresh=()=>({books:[],reviews:[]});
+let data=fresh(),tab="home",current=null,filter="all",db,user=null,loaded=false,timer=null,dirty=false,busy=false,toastTimer;
+let generation=0,expanded=new Set();
+const status=t=>{$("#status").textContent=t;$("#status").classList.toggle("bad",/not saved|could not|error/i.test(t))};
+const toast=t=>{clearTimeout(toastTimer);$("#toast").textContent=t;$("#toast").hidden=false;toastTimer=setTimeout(()=>$("#toast").hidden=true,3000)};
+function save(){if(!loaded||!user)return;dirty=true;status("Saving your changes…");clearTimeout(timer);timer=setTimeout(flush,700)}
 async function flush(){
-  if(!loaded||!dirty||busy)return;
-  busy=true;dirty=false;
-  let error;
-  try{({error}=await db.from('reading_data').upsert({user_id:user.id,data,updated_at:new Date().toISOString()}))}catch(e){error=e}
+  if(!loaded||!user||!dirty||busy)return;
+  const thisGeneration=generation;busy=true;dirty=false;let error;
+  try{({error}=await db.from("reading_data").upsert({user_id:user.id,data,updated_at:new Date().toISOString()}))}catch(e){error=e}
+  if(thisGeneration!==generation)return;
   busy=false;
-  if(error){dirty=true;status('⚠️ Not saved. Check the internet, retrying…');timer=setTimeout(flush,5000)}
+  if(error){dirty=true;status("Not saved · retrying…");clearTimeout(timer);timer=setTimeout(flush,5000)}
   else if(dirty)flush();
-  else status('Saved ✓');
+  else status("✓ All changes saved");
 }
 async function load(){
-  const {data:row,error}=await db.from('reading_data').select('data').maybeSingle();
-  if(dirty||busy)return;
-  if(error){status('⚠️ Could not load your books. Refresh the page.');return}
-  const next=row?row.data:{books:[],reviews:[]};
+  const thisGeneration=generation;let row,error;
+  try{({data:row,error}=await db.from("reading_data").select("data").eq("user_id",user.id).maybeSingle())}catch(e){error=e}
+  if(thisGeneration!==generation||dirty||busy)return;
+  if(error){$("#loading").hidden=false;$("#setupmsg").textContent="Could not load your books. Check your connection and refresh the page.";status("Could not load your books");return}
+  const next=row?row.data:fresh();
+  if(!next||!Array.isArray(next.books)||!Array.isArray(next.reviews)){$("#loading").hidden=false;$("#setupmsg").textContent="Your saved reading data could not be read. Please keep a backup and contact the site owner.";return}
   const changed=!loaded||JSON.stringify(next)!==JSON.stringify(data);
-  data=next;loaded=true;$('#app').hidden=false;status('Saved ✓');
-  if(changed){if(current>=data.reviews.length)current=null;render()}
+  data=next;loaded=true;$("#auth").hidden=true;$("#shell").hidden=false;status("✓ All changes saved");
+  if(changed){if(current!==null&&current>=data.reviews.length)current=null;render()}
 }
 function onUser(u){
   if(u&&user&&u.id===user.id)return;
-  user=u;loaded=false;dirty=false;data={books:[],reviews:[]};current=null;
-  $('#login').hidden=!!u;$('#out').hidden=!u;$('#app').hidden=true;$('nav').hidden=!u;
-  status(u?'Loading…':'');
-  if(u)load();
+  generation++;clearTimeout(timer);user=u;loaded=false;dirty=false;busy=false;data=fresh();current=null;tab="home";filter="all";expanded.clear();
+  $("#auth").hidden=false;$("#shell").hidden=true;$("#loginCard").hidden=!!u;$("#loading").hidden=!u;
+  $("#setupmsg").textContent="Getting your bookshelf ready.";
+  if(u){$("#account-email").textContent=u.email||"My account";$("#avatar").textContent=(u.email||"R").charAt(0).toUpperCase();load()}
 }
 function start(){
-  if(!window.supabase||!window.CONFIG||CONFIG.url.includes('PASTE')){status('Setup needed: fill in config.js and check the internet connection.');$('nav').hidden=true;return}
-  db=supabase.createClient(CONFIG.url,CONFIG.key);
+  if(!window.supabase||!window.CONFIG||!CONFIG.url||!CONFIG.key||CONFIG.url.includes("PASTE")){
+    $("#loading").hidden=false;$("#setupmsg").textContent="Setup needed: keep your existing config.js in the same folder, and check your internet connection.";return
+  }
+  try{db=supabase.createClient(CONFIG.url,CONFIG.key)}catch(e){$("#setupmsg").textContent="Supabase configuration could not be loaded.";return}
   db.auth.onAuthStateChange((_,s)=>setTimeout(()=>onUser(s?s.user:null),0));
-  $('#login').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);$('#loginmsg').textContent='Signing in…';
-    const {error}=await db.auth.signInWithPassword({email:f.get('email'),password:f.get('password')});
-    $('#loginmsg').textContent=error?error.message:'';if(!error)e.target.reset()};
-  $('#out').onclick=async()=>{await flush();if(dirty||busy){status('Still saving. Try again in a moment.');return}await db.auth.signOut()};
-  window.addEventListener('focus',()=>{if(user&&!dirty&&!busy)load()});
-  window.addEventListener('beforeunload',e=>{if(dirty||busy){e.preventDefault();e.returnValue=''}});
+  $("#login").onsubmit=async e=>{
+    e.preventDefault();const f=new FormData(e.target),button=e.target.querySelector("button[type=submit]");
+    $("#loginmsg").textContent="Signing in…";button.disabled=true;
+    try{const {error}=await db.auth.signInWithPassword({email:f.get("email"),password:f.get("password")});$("#loginmsg").textContent=error?error.message:"";if(!error)e.target.reset()}
+    catch(e){$("#loginmsg").textContent="Could not sign in. Please check your connection."}finally{button.disabled=false}
+  };
+  $("#out").onclick=async()=>{await flush();if(dirty||busy){status("Still saving · please try again");return}await db.auth.signOut()};
+  window.addEventListener("focus",()=>{if(user&&!dirty&&!busy)load()});
+  window.addEventListener("beforeunload",e=>{if(dirty||busy){e.preventDefault();e.returnValue=""}});
 }
-const $=s=>document.querySelector(s);
-const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-const nice=s=>new Date(s+'T12:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
-const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-
 function schedule(b,fromDate){
-  const done=b.sessions.filter(s=>s.done);
-  const read=new Set();done.forEach(s=>{for(let p=s.from;p<=s.to;p++)read.add(p)});
+  const done=b.sessions.filter(s=>s.done),read=new Set();
+  done.forEach(s=>{for(let p=s.from;p<=s.to;p++)read.add(p)});
   const left=[];for(let p=b.start;p<=b.pages;p++)if(!read.has(p))left.push(p);
-  const per=Math.max(1,Math.floor(b.daily/b.perPage));
-  const d=new Date(fromDate+'T12:00'),out=[];let i=0;
+  const per=Math.max(1,Math.floor(b.daily/b.perPage)),d=new Date(fromDate+"T12:00"),out=[];let i=0;
+  if(!b.days.length||!Number.isFinite(d.getTime()))throw new Error("Invalid reading days or date");
   while(i<left.length){
     if(b.days.includes(d.getDay())){
       let j=i;while(j+1<left.length&&j-i+1<per&&left[j+1]===left[j]+1)j++;
@@ -108,79 +241,128 @@ function schedule(b,fromDate){
     }
     d.setDate(d.getDate()+1);
   }
-  b.sessions=done.concat(out).sort((x,y)=>x.from-y.from);
+  b.sessions=done.concat(out).sort((x,y)=>x.from-y.from)
 }
-
+function bookStats(b){
+  const total=b.pages-b.start+1,done=b.sessions.filter(s=>s.done),read=done.reduce((n,s)=>n+s.to-s.from+1,0),left=b.sessions.filter(s=>!s.done);
+  return {total,read,left,pct:Math.max(0,Math.min(100,Math.round(read/Math.max(1,total)*100))),minutes:done.reduce((n,s)=>n+(s.to-s.from+1)*b.perPage,0),finish:left.length?left.map(s=>s.date).sort().pop():null};
+}
 function render(){
-  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.t===tab));
-  ({books:viewBooks,reviews:viewReviews,backup:viewBackup})[tab]();
+  const titles={home:["Welcome to your nook.","A little corner of the world, just for you."],books:["My bookshelf","Every book is a little adventure waiting to happen."],reviews:["My book journal","Keep the stories, feelings and little details that stay with you."],backup:["Keep your stories safe","Create or restore an extra copy of your reading data."]};
+  $("#today-date").textContent=new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"});
+  $("#page-title").textContent=titles[tab][0];$("#page-sub").textContent=titles[tab][1];
+  document.querySelectorAll("nav [data-t]").forEach(x=>{x.classList.toggle("on",x.dataset.t===tab);x.setAttribute("aria-current",x.dataset.t===tab?"page":"false")});
+  ({home:viewHome,books:viewBooks,reviews:viewReviews,backup:viewBackup})[tab]();
 }
-
+function art(){return '<div class="art" aria-hidden="true"><div class="art-orbit"></div><span class="art-spark a">✦</span><span class="art-spark b">✧</span><span class="art-spark c">✦</span><div class="stack"><div class="book-art one">Once upon a time</div><div class="book-art two">A little magic</div><div class="book-art three">The good things</div><div class="book-art four">A quiet moment</div><div class="ribbon"></div></div></div>'}
+function viewHome(){
+  const stats=data.books.map(bookStats),finished=stats.filter(x=>!x.left.length).length,pages=stats.reduce((n,x)=>n+x.read,0),minutes=Math.round(stats.reduce((n,x)=>n+x.minutes,0)),today=iso(new Date()),due=[];
+  data.books.forEach((b,i)=>b.sessions.forEach((s,j)=>{if(!s.done&&s.date<=today)due.push({b,s,i,j})}));
+  due.sort((a,b)=>a.s.date.localeCompare(b.s.date));
+  const todayDue=due.filter(x=>x.s.date===today),pending=due.length;
+  const items=(todayDue.length?todayDue:due).slice(0,3);
+  let next="";
+  if(items.length)next=items.map(({b,s,i,j})=>`<article class="card today"><div class="today-main"><div class="today-icon" aria-hidden="true">✧</div><div style="min-width:0"><h3 class="truncate">${esc(b.title)}</h3><p>Pages ${s.from}–${s.to} · about ${Math.ceil((s.to-s.from+1)*b.perPage)} min${s.date<today?" · overdue":""}</p></div></div><button class="btn soft" type="button" data-complete="${i}" data-session="${j}">✓ Mark as read</button></article>`).join("");
+  else next=`<article class="card today"><div class="today-main"><div class="today-icon" aria-hidden="true">☕</div><div><h3>${data.books.length?"You're all caught up!":"Your next chapter awaits."}</h3><p>${data.books.length?"A little time to relax, or get ahead in your reading plan.":"Add a book and your daily reading plan will appear here."}</p></div></div><button class="btn soft" type="button" ${data.books.length?'data-t="books"':'data-add'}>${data.books.length?"View bookshelf":"Start a book"} →</button></article>`;
+  $("#app").innerHTML=`<div class="hero-grid">
+    <section class="hero"><div class="hero-copy"><div class="eyebrow">Your reading era</div><h2>Lose yourself<br>in a <em>good book.</em></h2><p>One little chapter today, a whole new world tomorrow.</p><button class="btn" type="button" data-add>＋ Start a new book</button></div>${art()}</section>
+    <section class="card stats-card"><div class="stats-top"><div><div class="eyebrow">Your journey</div><h2>Reading in bloom</h2></div><span class="badge-art" aria-hidden="true">✿</span></div><div class="stats-row"><div class="stat"><strong>${finished}</strong><span>Books finished</span></div><div class="stat"><strong>${pages.toLocaleString()}</strong><span>Pages read</span></div></div><div class="reading-minutes"><span class="small">Estimated reading time</span><strong>${minutes.toLocaleString()} min</strong></div></section>
+    </div>
+    <div class="section-head"><div><h2>Today's little chapter</h2><p class="sub">${pending?pending+" reading session"+(pending===1?"":"s")+" due":"Make a moment for yourself."}</p></div></div><div class="today-list">${next}</div>
+    <div class="section-head"><div><h2>On your bookshelf</h2><p class="sub">${data.books.length?data.books.length+" book"+(data.books.length===1?"":"s")+" in your collection":"Your little collection of adventures."}</p></div><button class="btn ghost" type="button" data-t="books">View all books →</button></div>
+    <div class="book-grid">${data.books.length?data.books.slice(0,3).map((b,i)=>bookCard(b,i)).join(""):emptyBooks("A fresh shelf, full of possibilities.")}</div>`;
+}
+function emptyBooks(title){return `<section class="card empty"><div class="empty-icon" aria-hidden="true">▤</div><div><h3>${esc(title)}</h3><p>Your favourite stories, future reads and daily reading plans will live here.</p><button class="btn soft" type="button" data-add>＋ Add your first book</button></div></section>`}
+function colorFor(title){let h=0;for(const c of String(title))h=(h*31+c.charCodeAt(0))|0;return THEMES[Math.abs(h)%THEMES.length]}
+function bookCard(b,i){
+  const {total,read,left,pct,finish}=bookStats(b),colors=colorFor(b.title),isFinished=!left.length;
+  return `<article class="card book-card"><div class="book-top"><div class="cover" style="--cover:${colors[0]};--cover-dark:${colors[1]}" aria-hidden="true"><strong>${esc(b.title)}</strong><small>${esc(b.author||"")}</small></div><div class="book-info"><span class="tag ${isFinished?"finished":""}">${isFinished?"Finished ♡":read?"Reading":"To be read"}</span><h3>${esc(b.title)}</h3><div class="author">${esc(b.author||"Unknown author")}</div><div class="progress-label"><span>${read} / ${total} pages</span><strong>${pct}%</strong></div><div class="bar" role="progressbar" aria-label="Reading progress" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div></div></div>
+    <div class="book-meta"><span>${isFinished?"✦ Completed!":finish?"Finish by <b>"+esc(nice(finish))+"</b>":""}</span>${!isFinished?'<span>· '+b.daily+' min/day</span>':""}</div>
+    <details class="schedule" data-book-index="${i}" ${expanded.has(i)?"open":""}><summary>Reading schedule · ${b.sessions.filter(s=>s.done).length}/${b.sessions.length} sessions</summary><ul>${b.sessions.map((s,j)=>`<li class="session ${s.done?"done":""}"><input id="sess-${i}-${j}" type="checkbox" data-b="${i}" data-s="${j}" ${s.done?"checked":""}><label class="session-details" for="sess-${i}-${j}"><strong>${esc(nice(s.date))} · pages ${s.from}–${s.to}</strong><small>About ${Math.ceil((s.to-s.from+1)*b.perPage)} min</small></label>${!s.done&&s.date<iso(new Date())?'<span class="late">Overdue</span>':""}</li>`).join("")}</ul></details>
+    <div class="book-actions">${!isFinished?`<button class="btn soft" data-re="${i}" type="button">Reschedule</button>`:""}<button class="btn" data-rev="${i}" type="button">♡ Review</button><button class="btn ghost danger" data-del="${i}" type="button" aria-label="Delete ${esc(b.title)}">Delete</button></div></article>`;
+}
 function viewBooks(){
-  $('#app').innerHTML=`<form class="card" id="add"><h2>Add a book</h2><div class="grid">
-  <label>Title<input name="title" required></label>
-  <label>Author<input name="author"></label>
-  <label>Total pages<input name="pages" type="number" min="1" max="10000" required></label>
-  <label>Start from page<input name="start" type="number" min="1" value="1" required></label>
-  <label>Minutes per page<input name="perPage" type="number" min="0.1" step="0.1" value="2" required></label>
-  <label>Minutes of reading per day<input name="daily" type="number" min="1" max="1440" value="30" required></label>
-  <label>Start date<input name="date" type="date" value="${iso(new Date())}" required></label></div>
-  <p class="row days">Reading days: ${DAYS.map((d,i)=>`<label><input type="checkbox" name="day" value="${i}" checked>${d}</label>`).join('')}</p>
-  <button class="main">Make my schedule</button> <small id="err"></small></form>`
-  +data.books.map((b,i)=>{
-    const total=b.pages-b.start+1,read=b.sessions.filter(s=>s.done).reduce((n,s)=>n+s.to-s.from+1,0),pct=Math.round(read/total*100);
-    const left=b.sessions.filter(s=>!s.done);
-    return `<section class="card"><h2>${esc(b.title)} <small>${esc(b.author)}</small></h2>
-    <div class="bar"><i style="width:${pct}%"></i></div>
-    <small>${read} of ${total} pages (${pct}%) · ${left.length?'finish by '+nice(left.map(s=>s.date).sort().pop()):'Finished! 🎉'}</small>
-    <ul>${b.sessions.map((s,j)=>`<li class="${s.done?'done':''}"><label><input type="checkbox" data-b="${i}" data-s="${j}" ${s.done?'checked':''}><span>${nice(s.date)}: pages ${s.from}–${s.to} · about ${Math.ceil((s.to-s.from+1)*b.perPage)} min${!s.done&&s.date<iso(new Date())?' ⏰ missed':''}</span></label></li>`).join('')}</ul>
-    <p class="row"><button data-re="${i}">Reschedule from today</button><button data-rev="${i}">Write review</button><button data-del="${i}">Delete</button></p></section>`}).join('');
-  $('#add').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);
-    const b={title:f.get('title'),author:f.get('author'),pages:+f.get('pages'),start:+f.get('start'),perPage:+f.get('perPage'),daily:+f.get('daily'),days:f.getAll('day').map(Number),sessions:[]};
-    if(!b.days.length)return $('#err').textContent='Pick at least one reading day.';
-    if(b.start>b.pages)return $('#err').textContent='Start page is after the last page.';
-    schedule(b,f.get('date'));data.books.unshift(b);save();render()};
+  const books=data.books.map((b,i)=>({b,i})).filter(({b})=>filter==="all"||((filter==="finished")===!bookStats(b).left.length));
+  $("#app").innerHTML=`<div class="section-head" style="margin-top:0"><div><h2>Your collection</h2><p class="sub">${data.books.length} book${data.books.length===1?"":"s"} on your shelf</p></div><div class="shelf-tools" aria-label="Filter bookshelf">${[["all","All books"],["reading","In progress"],["finished","Finished"]].map(([v,l])=>`<button type="button" class="filter ${filter===v?"active":""}" data-filter="${v}" aria-pressed="${filter===v}">${l}</button>`).join("")}</div></div><div class="book-grid">${books.length?books.map(({b,i})=>bookCard(b,i)).join(""):data.books.length?'<section class="card empty"><div class="empty-icon">♡</div><div><h3>Nothing here just yet.</h3><p>Try another filter to see your books.</p></div></section>':emptyBooks("A fresh shelf, full of possibilities.")}</div>`;
 }
-
-const FIELDS=[['summary','What it was about'],['characters','Favourite characters'],['quote','Favourite quote ❝'],['moment','A moment I will never forget'],['loved','What I loved'],['disliked','What I did not love'],['thoughts','Final thoughts']];
-const RATINGS=[['overall','Overall','★'],['plot','Plot','★'],['chars','Characters','★'],['writing','Writing','★'],['romance','Romance','♥'],['tears','Made me cry','💧']];
-
 function viewReviews(){
-  const r=data.reviews[current];
-  let h=`<div class="card noprint"><div class="row">${data.reviews.map((x,i)=>`<button data-open="${i}" class="${i===current?'on':''}">${esc(x.title)||'Untitled'}</button>`).join('')}<button class="main" id="new">+ New review</button></div></div>`;
-  if(r){h+=`<section class="card"><h2 style="text-align:center">✿ Book Review ✿</h2><div class="grid">
-    ${[['title','Title'],['author','Author'],['genre','Genre'],['started','Started','date'],['finished','Finished','date']].map(([k,l,t])=>`<label>${l}<input data-f="${k}" type="${t||'text'}" value="${esc(r[k])}"></label>`).join('')}</div>
-    <div class="grid" style="margin:14px 0">${RATINGS.map(([k,l,icon])=>`<div class="note stars">${l}<br>${[1,2,3,4,5].map(n=>`<button data-r="${k}" data-n="${n}" aria-label="${l} ${n} of 5" class="${n<=(r[k]||0)?'lit':''}" style="${n>(r[k]||0)&&icon==='💧'?'filter:grayscale(1);opacity:.3':''}">${icon}</button>`).join('')}</div>`).join('')}</div>
-    <div class="grid">${FIELDS.map(([k,l])=>`<label class="note">${l}<textarea data-f="${k}">${esc(r[k])}</textarea></label>`).join('')}</div>
-    <p class="row noprint">${'<button id="print">Print / save as PDF</button>'}<button id="delrev">Delete review</button><small>Saves as you type.</small></p></section>`}
-  $('#app').innerHTML=h;
+  const r=current!==null?data.reviews[current]:null;
+  let h=`<div class="reviews-layout"><aside class="card review-sidebar noprint"><h3>Your journal</h3><button class="btn primary" id="new" type="button">＋ New review</button>${data.reviews.map((x,i)=>`<button type="button" data-open="${i}" class="review-item ${i===current?"active":""}"><strong>${esc(x.title)||"Untitled review"}</strong><span>${esc(x.author)||"Personal notes"}</span></button>`).join("")}</aside>`;
+  if(r){h+=`<section class="card review-card"><header class="review-header"><div class="eyebrow">A page to remember</div><h2>My book review</h2></header><div class="field-grid">
+    ${[["title","Title"],["author","Author"],["genre","Genre"],["started","Started","date"],["finished","Finished","date"]].map(([k,l,t])=>`<label class="field ${k==="genre"?"wide":""}">${l}<input data-f="${k}" type="${t||"text"}" value="${esc(r[k])}"></label>`).join("")}</div>
+    <div class="rating-grid">${RATINGS.map(([k,l,icon])=>`<div class="rating"><div class="rating-label">${l}</div><div class="stars">${[1,2,3,4,5].map(n=>`<button type="button" data-r="${k}" data-n="${n}" aria-label="${l} ${n} of 5" aria-pressed="${n===(r[k]||0)}" class="${n<=(r[k]||0)?"lit":icon==="💧"?"dim":""}">${icon}</button>`).join("")}</div></div>`).join("")}</div>
+    <div class="field-grid">${FIELDS.map(([k,l])=>`<label class="field note ${k==="quote"?"quote wide":k==="thoughts"?"wide":""}">${l}<textarea data-f="${k}" placeholder="${k==="quote"?"A line that stayed with me…":"Write your thoughts…"}">${esc(r[k])}</textarea><span class="print-note">${esc(r[k])}</span></label>`).join("")}</div>
+    <div class="review-actions noprint"><button class="btn" id="print" type="button">Print / save as PDF</button><button class="btn ghost danger" id="delrev" type="button">Delete review</button><span class="small">Saved as you write</span></div></section>`}
+  else h+=`<section class="card empty" style="grid-column:auto;min-height:250px"><div class="empty-icon" aria-hidden="true">♡</div><div><h3>${data.reviews.length?"Return to a memory.":"Dear reading diary…"}</h3><p>${data.reviews.length?"Choose a review from your journal, or write a new one.":"Some stories stay with us long after the last page. Give your favourites a place to live."}</p><button class="btn soft" data-new-review type="button">＋ Write a review</button></div></section>`;
+  $("#app").innerHTML=h+"</div>";
 }
-
 function viewBackup(){
-  $('#app').innerHTML=`<div class="card"><h2>Backup</h2><p>Your books are saved online. For an extra copy, copy this text somewhere safe. To restore it, paste it here and press Restore (it replaces what is here).</p><textarea id="bk" style="min-height:160px">${esc(JSON.stringify(data))}</textarea><p class="row"><button id="copy">Copy</button><button id="restore">Restore</button><small id="msg"></small></p></div>`;
+  $("#app").innerHTML=`<section class="card backup-card"><div class="eyebrow">Your personal archive</div><h2>Your reading data</h2><p>Your books and reviews are synced to your account. Download an additional backup, copy the text somewhere safe, or paste a previous backup below to restore it. Restoring replaces the current reading data.</p><label for="bk" class="field">Backup data</label><textarea class="backup-text" id="bk" spellcheck="false">${esc(JSON.stringify(data))}</textarea><div class="backup-actions"><button class="btn primary" id="download" type="button">↓ Download backup</button><button class="btn" id="copy" type="button">Copy text</button><button class="btn soft" id="restore" type="button">Restore backup</button><span class="small" id="msg" role="status"></span></div></section>`;
 }
-
-// Delete buttons ask for a second click before removing anything
-function sure(t){if(t.dataset.sure)return true;t.dataset.sure=1;t.textContent='Click again to delete';return false}
-
-document.addEventListener('click',e=>{
-  const t=e.target.closest('button');if(!t)return;const d=t.dataset;
-  if(d.t){tab=d.t}
-  else if(d.re){schedule(data.books[d.re],iso(new Date()));save()}
-  else if(d.del){if(!sure(t))return;data.books.splice(d.del,1);save()}
-  else if(d.rev){const b=data.books[d.rev];let i=data.reviews.findIndex(r=>r.title===b.title);if(i<0){data.reviews.push({title:b.title,author:b.author});i=data.reviews.length-1}current=i;tab='reviews';save()}
-  else if(d.open){current=+d.open}
-  else if(t.id==='new'){data.reviews.push({});current=data.reviews.length-1;save()}
-  else if(d.r){data.reviews[current][d.r]=+d.n;save()}
-  else if(t.id==='delrev'){if(!sure(t))return;data.reviews.splice(current,1);current=null;save()}
-  else if(t.id==='print'){window.print();return}
-  else if(t.id==='copy'){$('#bk').select();navigator.clipboard.writeText($('#bk').value).then(()=>$('#msg').textContent='Copied!',()=>$('#msg').textContent='Press Ctrl+C to copy.');return}
-  else if(t.id==='restore'){try{const n=JSON.parse($('#bk').value);if(!Array.isArray(n.books)||!Array.isArray(n.reviews))throw 0;data=n;current=null;save();$('#msg').textContent='Restored!'}catch(x){$('#msg').textContent='That text is not a valid backup.'}return}
-  else return;
-  render();
+function openAdd(){
+  $("#add").reset();$("#add [name=date]").value=iso(new Date());$("#dayPicker").innerHTML=DAYS.map((d,i)=>`<label class="day"><input type="checkbox" name="day" value="${i}" checked><span>${d}</span></label>`).join("");$("#err").textContent="";updateEstimate();$("#addDialog").showModal();$("#add [name=title]").focus();
+}
+function updateEstimate(){
+  const f=new FormData($("#add")),pages=+f.get("pages"),start=+f.get("start"),per=+f.get("perPage"),daily=+f.get("daily"),days=f.getAll("day").map(Number),date=f.get("date");
+  if(!pages||pages>10000||start<1||start>pages||!(per>0)||!(daily>0)||!days.length||!date){$("#estimate").textContent="Choose your pages, reading time and days to preview your plan.";return}
+  const p=Math.max(1,Math.floor(daily/per)),count=Math.ceil((pages-start+1)/p),d=new Date(date+"T12:00");let sessions=0;
+  if(!Number.isFinite(d.getTime()))return;
+  while(true){if(days.includes(d.getDay())){sessions++;if(sessions===count)break}d.setDate(d.getDate()+1)}
+  $("#estimate").textContent="✦ "+p+" page"+(p===1?"":"s")+" per reading day · "+count+" session"+(count===1?"":"s")+" · finish by "+nice(iso(d));
+}
+$("#add").addEventListener("input",updateEstimate);$("#add").addEventListener("change",updateEstimate);
+$("#closeDialog").onclick=()=>$("#addDialog").close();
+$("#addDialog").addEventListener("click",e=>{if(e.target===$("#addDialog"))$("#addDialog").close()});
+$("#add").onsubmit=e=>{
+  e.preventDefault();const f=new FormData(e.target),title=String(f.get("title")).trim();
+  const b={title,author:String(f.get("author")).trim(),pages:+f.get("pages"),start:+f.get("start"),perPage:+f.get("perPage"),daily:+f.get("daily"),days:f.getAll("day").map(Number),sessions:[]};
+  if(!title)return $("#err").textContent="Please enter a book title.";
+  if(!b.days.length)return $("#err").textContent="Choose at least one reading day.";
+  if(b.start>b.pages)return $("#err").textContent="Start page must not exceed total pages.";
+  schedule(b,f.get("date"));data.books.unshift(b);expanded.clear();save();$("#addDialog").close();filter="all";tab="books";render();toast("A new adventure has been added! ♡")
+};
+function newReview(){data.reviews.push({});current=data.reviews.length-1;tab="reviews";save();render();$("#app [data-f=title]").focus()}
+function validBackup(n){
+  const date=s=>typeof s==="string"&&/^\d{4,}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(new Date(s+"T12:00").getTime());
+  const obj=x=>x&&typeof x==="object"&&!Array.isArray(x),integer=(x,min,max)=>Number.isInteger(x)&&x>=min&&x<=max;
+  return obj(n)&&Array.isArray(n.books)&&Array.isArray(n.reviews)&&n.books.every(b=>obj(b)&&typeof b.title==="string"&&typeof b.author==="string"&&integer(b.pages,1,10000)&&integer(b.start,1,b.pages)&&typeof b.perPage==="number"&&Number.isFinite(b.perPage)&&b.perPage>0&&typeof b.daily==="number"&&Number.isFinite(b.daily)&&b.daily>0&&Array.isArray(b.days)&&b.days.length>0&&b.days.every(d=>integer(d,0,6))&&Array.isArray(b.sessions)&&b.sessions.every(s=>obj(s)&&date(s.date)&&integer(s.from,b.start,b.pages)&&integer(s.to,s.from,b.pages)&&typeof s.done==="boolean"))&&n.reviews.every(r=>obj(r)&&Object.entries(r).every(([k,v])=>typeof v==="string"||typeof v==="number"));
+}
+function confirmDelete(t,msg){return window.confirm(msg)}
+document.addEventListener("click",e=>{
+  const t=e.target.closest("button");if(!t||!loaded)return;const d=t.dataset;
+  if("add" in d){openAdd();return}
+  if(d.t){tab=d.t;filter="all";render();window.scrollTo({top:0,behavior:"auto"});return}
+  if(d.filter){filter=d.filter;render();return}
+  if("complete" in d){data.books[+d.complete].sessions[+d.session].done=true;save();render();toast("One little chapter closer! ✦");return}
+  if("re" in d){schedule(data.books[+d.re],iso(new Date()));expanded.add(+d.re);save();render();toast("Your reading plan has been refreshed.");return}
+  if("del" in d){if(!confirmDelete(t,"Remove this book and its reading schedule? Your journal reviews will stay."))return;data.books.splice(+d.del,1);expanded.clear();save();render();toast("Book removed.");return}
+  if("rev" in d){
+    const b=data.books[+d.rev];let i=data.reviews.findIndex(r=>r.title===b.title&&(r.author||"")===(b.author||""));
+    if(i<0){data.reviews.push({title:b.title,author:b.author});i=data.reviews.length-1;save()}
+    current=i;tab="reviews";render();return
+  }
+  if("open" in d){current=+d.open;render();return}
+  if(t.id==="new"||"newReview" in d){newReview();return}
+  if(d.r){data.reviews[current][d.r]=+d.n;save();render();return}
+  if(t.id==="delrev"){if(!confirmDelete(t,"Delete this review permanently?"))return;data.reviews.splice(current,1);current=null;save();render();toast("Review removed.");return}
+  if(t.id==="print"){document.querySelectorAll(".note textarea").forEach(x=>{const note=x.parentElement.querySelector(".print-note");if(note)note.textContent=x.value});window.print();return}
+  if(t.id==="copy"){const bk=$("#bk");bk.select();if(navigator.clipboard)navigator.clipboard.writeText(bk.value).then(()=>$("#msg").textContent="Copied!",()=>$("#msg").textContent="Press Ctrl+C to copy.");else $("#msg").textContent="Press Ctrl+C to copy.";return}
+  if(t.id==="download"){const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="reading-nook-backup-"+iso(new Date())+".json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast("Backup downloaded.");return}
+  if(t.id==="restore"){
+    let n;try{n=JSON.parse($("#bk").value);if(!validBackup(n))throw new Error()}catch(e){$("#msg").textContent="That text is not a valid reading backup.";return}
+    if(!window.confirm("Restore this backup? It will replace your current books and reviews."))return;
+    data=n;current=null;expanded.clear();save();render();toast("Your reading backup has been restored.")
+  }
 });
-document.addEventListener('input',e=>{const k=e.target.dataset.f;if(k){data.reviews[current][k]=e.target.value;save()}});
-document.addEventListener('change',e=>{const d=e.target.dataset;if(d.s){data.books[d.b].sessions[d.s].done=e.target.checked;save();render()}});
+document.addEventListener("input",e=>{const k=e.target.dataset.f;if(k&&current!==null&&data.reviews[current]){
+  data.reviews[current][k]=e.target.value;save();
+  if(k==="title"||k==="author"){const item=$(".review-item.active");if(item){item.querySelector("strong").textContent=data.reviews[current].title||"Untitled review";item.querySelector("span").textContent=data.reviews[current].author||"Personal notes"}}
+}});
+document.addEventListener("change",e=>{const d=e.target.dataset;if("s" in d){data.books[+d.b].sessions[+d.s].done=e.target.checked;expanded.add(+d.b);save();render();if(e.target.checked)toast("Look at you turning those pages! ♡")}});
+document.addEventListener("toggle",e=>{if(e.target.matches&&e.target.matches(".schedule")){const i=+e.target.dataset.bookIndex;if(e.target.open)expanded.add(i);else expanded.delete(i)}},true);
+function setTheme(theme){document.documentElement.dataset.theme=theme;$("#theme").textContent=theme==="night"?"☀  Light mode":"☾  Night mode";try{localStorage.setItem("reading-nook-theme",theme)}catch(e){}}
+let theme="light";try{theme=localStorage.getItem("reading-nook-theme")==="night"?"night":"light"}catch(e){}setTheme(theme);
+$("#theme").onclick=()=>setTheme(document.documentElement.dataset.theme==="night"?"light":"night");
 start();
 </script>
 </body>
