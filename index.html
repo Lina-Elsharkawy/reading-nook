@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Reading Nook</title>
+<meta name="claude:search" content="A cosy reading tracker. Add books, get a reading schedule from your time per page, tick off each session, and fill in scrapbook-style book review pages with star ratings and quotes.">
+<style>
+:root{--bg:#f6efe6;--card:#fffaf3;--ink:#4a3b32;--soft:#8d7868;--line:#e3d3c0;--accent:#b5655a;--sage:#8a9a7b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Georgia,serif;padding:24px 16px 60px}
+main{max-width:860px;margin:auto}
+h1,h2,h3{font-weight:normal;margin:0 0 10px}h1{text-align:center;font-size:34px;font-style:italic}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px;box-shadow:0 3px 10px #6b4a3214}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;padding:6px 16px;cursor:pointer}
+button.on,button.main{background:var(--accent);border-color:var(--accent);color:#fff}
+input,textarea{font:inherit;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:8px;padding:7px 9px;width:100%}
+textarea{resize:vertical;min-height:80px}
+label{display:block;font-size:13px;color:var(--soft)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--sage)}
+.days label{display:flex;gap:4px;align-items:center}
+.bar{height:10px;background:var(--line);border-radius:9px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:var(--sage)}
+ul{list-style:none;padding:0;margin:0;max-height:320px;overflow:auto}
+li label{display:flex;gap:10px;align-items:center;font-size:15px;color:var(--ink);padding:6px 0;border-bottom:1px dashed var(--line)}
+li.done span{text-decoration:line-through;color:var(--soft)}
+.stars button{border:0;background:none;padding:0 2px;font-size:24px;color:var(--line)}.stars button.lit{color:var(--accent)}
+.note{border:2px dashed var(--line);border-radius:12px;padding:12px}
+small{color:var(--soft)}
+[hidden]{display:none!important}
+@media print{nav,.noprint,h1,#status,#out{display:none}body{background:#fff;padding:0}.card{box-shadow:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>📚 My Reading Nook</h1>
+<nav class="row" style="justify-content:center;margin-bottom:16px">
+<button data-t="books">My books</button><button data-t="reviews">Book reviews</button><button data-t="backup">Backup</button>
+</nav>
+<p style="text-align:center"><small id="status"></small> <button id="out" hidden>Sign out</button></p>
+<form class="card" id="login" hidden style="max-width:340px;margin:auto"><h2>Sign in</h2>
+<label>Email<input name="email" type="email" required autocomplete="username"></label>
+<label>Password<input name="password" type="password" required autocomplete="current-password"></label>
+<p><button class="main">Sign in</button></p><small id="loginmsg"></small></form>
+<div id="app" hidden></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script>
+let data={books:[],reviews:[]},tab='books',current=null;
+let db,user=null,loaded=false,timer=null,dirty=false,busy=false;
+const status=t=>$('#status').textContent=t;
+function save(){dirty=true;status('Saving…');clearTimeout(timer);timer=setTimeout(flush,700)}
+async function flush(){
+  if(!loaded||!dirty||busy)return;
+  busy=true;dirty=false;
+  let error;
+  try{({error}=await db.from('reading_data').upsert({user_id:user.id,data,updated_at:new Date().toISOString()}))}catch(e){error=e}
+  busy=false;
+  if(error){dirty=true;status('⚠️ Not saved. Check the internet, retrying…');timer=setTimeout(flush,5000)}
+  else if(dirty)flush();
+  else status('Saved ✓');
+}
+async function load(){
+  const {data:row,error}=await db.from('reading_data').select('data').maybeSingle();
+  if(dirty||busy)return;
+  if(error){status('⚠️ Could not load your books. Refresh the page.');return}
+  const next=row?row.data:{books:[],reviews:[]};
+  const changed=!loaded||JSON.stringify(next)!==JSON.stringify(data);
+  data=next;loaded=true;$('#app').hidden=false;status('Saved ✓');
+  if(changed){if(current>=data.reviews.length)current=null;render()}
+}
+function onUser(u){
+  if(u&&user&&u.id===user.id)return;
+  user=u;loaded=false;dirty=false;data={books:[],reviews:[]};current=null;
+  $('#login').hidden=!!u;$('#out').hidden=!u;$('#app').hidden=true;$('nav').hidden=!u;
+  status(u?'Loading…':'');
+  if(u)load();
+}
+function start(){
+  if(!window.supabase||!window.CONFIG||CONFIG.url.includes('PASTE')){status('Setup needed: fill in config.js and check the internet connection.');$('nav').hidden=true;return}
+  db=supabase.createClient(CONFIG.url,CONFIG.key);
+  db.auth.onAuthStateChange((_,s)=>setTimeout(()=>onUser(s?s.user:null),0));
+  $('#login').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);$('#loginmsg').textContent='Signing in…';
+    const {error}=await db.auth.signInWithPassword({email:f.get('email'),password:f.get('password')});
+    $('#loginmsg').textContent=error?error.message:'';if(!error)e.target.reset()};
+  $('#out').onclick=async()=>{await flush();if(dirty||busy){status('Still saving. Try again in a moment.');return}await db.auth.signOut()};
+  window.addEventListener('focus',()=>{if(user&&!dirty&&!busy)load()});
+  window.addEventListener('beforeunload',e=>{if(dirty||busy){e.preventDefault();e.returnValue=''}});
+}
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const nice=s=>new Date(s+'T12:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+function schedule(b,fromDate){
+  const done=b.sessions.filter(s=>s.done);
+  const read=new Set();done.forEach(s=>{for(let p=s.from;p<=s.to;p++)read.add(p)});
+  const left=[];for(let p=b.start;p<=b.pages;p++)if(!read.has(p))left.push(p);
+  const per=Math.max(1,Math.floor(b.daily/b.perPage));
+  const d=new Date(fromDate+'T12:00'),out=[];let i=0;
+  while(i<left.length){
+    if(b.days.includes(d.getDay())){
+      let j=i;while(j+1<left.length&&j-i+1<per&&left[j+1]===left[j]+1)j++;
+      out.push({date:iso(d),from:left[i],to:left[j],done:false});i=j+1;
+    }
+    d.setDate(d.getDate()+1);
+  }
+  b.sessions=done.concat(out).sort((x,y)=>x.from-y.from);
+}
+
+function render(){
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.t===tab));
+  ({books:viewBooks,reviews:viewReviews,backup:viewBackup})[tab]();
+}
+
+function viewBooks(){
+  $('#app').innerHTML=`<form class="card" id="add"><h2>Add a book</h2><div class="grid">
+  <label>Title<input name="title" required></label>
+  <label>Author<input name="author"></label>
+  <label>Total pages<input name="pages" type="number" min="1" max="10000" required></label>
+  <label>Start from page<input name="start" type="number" min="1" value="1" required></label>
+  <label>Minutes per page<input name="perPage" type="number" min="0.1" step="0.1" value="2" required></label>
+  <label>Minutes of reading per day<input name="daily" type="number" min="1" max="1440" value="30" required></label>
+  <label>Start date<input name="date" type="date" value="${iso(new Date())}" required></label></div>
+  <p class="row days">Reading days: ${DAYS.map((d,i)=>`<label><input type="checkbox" name="day" value="${i}" checked>${d}</label>`).join('')}</p>
+  <button class="main">Make my schedule</button> <small id="err"></small></form>`
+  +data.books.map((b,i)=>{
+    const total=b.pages-b.start+1,read=b.sessions.filter(s=>s.done).reduce((n,s)=>n+s.to-s.from+1,0),pct=Math.round(read/total*100);
+    const left=b.sessions.filter(s=>!s.done);
+    return `<section class="card"><h2>${esc(b.title)} <small>${esc(b.author)}</small></h2>
+    <div class="bar"><i style="width:${pct}%"></i></div>
+    <small>${read} of ${total} pages (${pct}%) · ${left.length?'finish by '+nice(left.map(s=>s.date).sort().pop()):'Finished! 🎉'}</small>
+    <ul>${b.sessions.map((s,j)=>`<li class="${s.done?'done':''}"><label><input type="checkbox" data-b="${i}" data-s="${j}" ${s.done?'checked':''}><span>${nice(s.date)}: pages ${s.from}–${s.to} · about ${Math.ceil((s.to-s.from+1)*b.perPage)} min${!s.done&&s.date<iso(new Date())?' ⏰ missed':''}</span></label></li>`).join('')}</ul>
+    <p class="row"><button data-re="${i}">Reschedule from today</button><button data-rev="${i}">Write review</button><button data-del="${i}">Delete</button></p></section>`}).join('');
+  $('#add').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);
+    const b={title:f.get('title'),author:f.get('author'),pages:+f.get('pages'),start:+f.get('start'),perPage:+f.get('perPage'),daily:+f.get('daily'),days:f.getAll('day').map(Number),sessions:[]};
+    if(!b.days.length)return $('#err').textContent='Pick at least one reading day.';
+    if(b.start>b.pages)return $('#err').textContent='Start page is after the last page.';
+    schedule(b,f.get('date'));data.books.unshift(b);save();render()};
+}
+
+const FIELDS=[['summary','What it was about'],['characters','Favourite characters'],['quote','Favourite quote ❝'],['moment','A moment I will never forget'],['loved','What I loved'],['disliked','What I did not love'],['thoughts','Final thoughts']];
+const RATINGS=[['overall','Overall','★'],['plot','Plot','★'],['chars','Characters','★'],['writing','Writing','★'],['romance','Romance','♥'],['tears','Made me cry','💧']];
+
+function viewReviews(){
+  const r=data.reviews[current];
+  let h=`<div class="card noprint"><div class="row">${data.reviews.map((x,i)=>`<button data-open="${i}" class="${i===current?'on':''}">${esc(x.title)||'Untitled'}</button>`).join('')}<button class="main" id="new">+ New review</button></div></div>`;
+  if(r){h+=`<section class="card"><h2 style="text-align:center">✿ Book Review ✿</h2><div class="grid">
+    ${[['title','Title'],['author','Author'],['genre','Genre'],['started','Started','date'],['finished','Finished','date']].map(([k,l,t])=>`<label>${l}<input data-f="${k}" type="${t||'text'}" value="${esc(r[k])}"></label>`).join('')}</div>
+    <div class="grid" style="margin:14px 0">${RATINGS.map(([k,l,icon])=>`<div class="note stars">${l}<br>${[1,2,3,4,5].map(n=>`<button data-r="${k}" data-n="${n}" aria-label="${l} ${n} of 5" class="${n<=(r[k]||0)?'lit':''}" style="${n>(r[k]||0)&&icon==='💧'?'filter:grayscale(1);opacity:.3':''}">${icon}</button>`).join('')}</div>`).join('')}</div>
+    <div class="grid">${FIELDS.map(([k,l])=>`<label class="note">${l}<textarea data-f="${k}">${esc(r[k])}</textarea></label>`).join('')}</div>
+    <p class="row noprint">${'<button id="print">Print / save as PDF</button>'}<button id="delrev">Delete review</button><small>Saves as you type.</small></p></section>`}
+  $('#app').innerHTML=h;
+}
+
+function viewBackup(){
+  $('#app').innerHTML=`<div class="card"><h2>Backup</h2><p>Your books are saved online. For an extra copy, copy this text somewhere safe. To restore it, paste it here and press Restore (it replaces what is here).</p><textarea id="bk" style="min-height:160px">${esc(JSON.stringify(data))}</textarea><p class="row"><button id="copy">Copy</button><button id="restore">Restore</button><small id="msg"></small></p></div>`;
+}
+
+// Delete buttons ask for a second click before removing anything
+function sure(t){if(t.dataset.sure)return true;t.dataset.sure=1;t.textContent='Click again to delete';return false}
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+  if(d.t){tab=d.t}
+  else if(d.re){schedule(data.books[d.re],iso(new Date()));save()}
+  else if(d.del){if(!sure(t))return;data.books.splice(d.del,1);save()}
+  else if(d.rev){const b=data.books[d.rev];let i=data.reviews.findIndex(r=>r.title===b.title);if(i<0){data.reviews.push({title:b.title,author:b.author});i=data.reviews.length-1}current=i;tab='reviews';save()}
+  else if(d.open){current=+d.open}
+  else if(t.id==='new'){data.reviews.push({});current=data.reviews.length-1;save()}
+  else if(d.r){data.reviews[current][d.r]=+d.n;save()}
+  else if(t.id==='delrev'){if(!sure(t))return;data.reviews.splice(current,1);current=null;save()}
+  else if(t.id==='print'){window.print();return}
+  else if(t.id==='copy'){$('#bk').select();navigator.clipboard.writeText($('#bk').value).then(()=>$('#msg').textContent='Copied!',()=>$('#msg').textContent='Press Ctrl+C to copy.');return}
+  else if(t.id==='restore'){try{const n=JSON.parse($('#bk').value);if(!Array.isArray(n.books)||!Array.isArray(n.reviews))throw 0;data=n;current=null;save();$('#msg').textContent='Restored!'}catch(x){$('#msg').textContent='That text is not a valid backup.'}return}
+  else return;
+  render();
+});
+document.addEventListener('input',e=>{const k=e.target.dataset.f;if(k){data.reviews[current][k]=e.target.value;save()}});
+document.addEventListener('change',e=>{const d=e.target.dataset;if(d.s){data.books[d.b].sessions[d.s].done=e.target.checked;save();render()}});
+start();
+</script>
+</body>
+</html>
